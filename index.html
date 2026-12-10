@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lintone</title>
+<meta name="description" content="Lintone turns an image into warped halftone line art. Parallel lines bend around the subject and thicken in dark areas. Export PNG or SVG.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lintone">
+<meta property="og:description" content="Turn an image into warped halftone line art. Export PNG or SVG.">
+<meta property="og:url" content="https://genz000.github.io/Lintone/">
+<meta property="og:image" content="https://genz000.github.io/Lintone/og-lintone.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lintone">
+<meta name="twitter:description" content="Turn an image into warped halftone line art. Export PNG or SVG.">
+<meta name="twitter:image" content="https://genz000.github.io/Lintone/og-lintone.jpg">
+<style>
+:root{
+  --bg:#0e0e10; --panel:#161618; --panel2:#1c1c1f; --line:#28282c; --text:#e6e6e9; --muted:#85858f;
+  --accent:#e8eea0; --track:#2c2c31;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:12px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+
+/* sidebar */
+aside{width:296px;flex:none;height:100%;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line)}
+.head{padding:16px 16px 12px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between}
+.head h1{margin:0;font-size:13px;font-weight:600;letter-spacing:.01em}
+.head button{background:none;border:0;color:var(--muted);cursor:pointer;padding:0}
+.head button:hover{color:var(--text)}
+.scroll{flex:1;overflow-y:auto;padding-bottom:16px}
+.scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:#2a2a2f;border-radius:4px}
+section{padding:12px 16px 6px;border-bottom:1px solid var(--line)}
+section h2{margin:0 0 10px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+
+.row{margin-bottom:11px}
+.lab{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.lab span:first-child{color:#c9c9cf}
+.val{font-variant-numeric:tabular-nums;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p,50%),var(--track) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#f2f2f4;margin-top:-5px;border:0;box-shadow:0 0 0 3px var(--panel)}
+input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:3px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#f2f2f4;border:0}
+
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:5px 0;border-radius:5px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:#2d2d33;color:var(--text)}
+select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;outline:none}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;color:#c9c9cf;margin-bottom:10px;user-select:none}
+.check input{accent-color:var(--accent);margin:0;width:13px;height:13px}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.swatch{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 7px;cursor:pointer}
+.swatch input[type=color]{width:20px;height:20px;border:0;padding:0;background:none;border-radius:4px;cursor:pointer}
+.swatch input[type=color]::-webkit-color-swatch-wrapper{padding:0}.swatch input[type=color]::-webkit-color-swatch{border:1px solid #0004;border-radius:4px}
+.swatch small{display:block;color:var(--muted);font-size:10px}
+.swatch b{font-weight:500;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+
+.drop{border:1px dashed #3a3a40;border-radius:9px;padding:14px 10px;text-align:center;cursor:pointer;color:var(--muted);margin-bottom:8px;transition:border-color .15s,color .15s}
+.drop:hover{border-color:#5a5a62;color:var(--text)}
+.drop strong{display:block;color:var(--text);font-weight:500;margin-bottom:2px}
+.btns{display:flex;gap:6px;margin-bottom:12px}
+.btn{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 8px;cursor:pointer;text-align:center}
+.btn:hover{border-color:#3d3d44}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#111;font-weight:600}
+.btn.primary:hover{filter:brightness(1.05)}
+.srcname{color:var(--muted);font-size:11px;margin:-2px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* stage */
+main{flex:1;position:relative;overflow:hidden;background:#0b0b0c;cursor:grab;touch-action:none}
+main.panning{cursor:grabbing}
+#cv{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 10px 40px #0008;image-rendering:auto}
+#cv.checker{background:repeating-conic-gradient(#d9d9d9 0 25%,#fff 0 50%) 0 0/20px 20px}
+.zoombar{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;background:#18181bee;border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;cursor:default;backdrop-filter:blur(8px)}
+.zoombar button{background:none;border:0;padding:5px 9px;border-radius:6px;cursor:pointer;color:#cfcfd4}
+.zoombar button:hover{background:#26262b}
+.zoombar .z{min-width:48px;text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted)}
+.status{position:absolute;left:14px;bottom:14px;color:#6b6b74;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;pointer-events:none}
+.dropmask{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0b0b0cd0;border:2px dashed var(--accent);color:var(--accent);font-size:14px;pointer-events:none;z-index:5}
+body.dragging .dropmask{display:flex}
+</style>
+</head>
+<body>
+<aside>
+  <div class="head"><h1>Lintone</h1><button id="resetAll" title="Reset all settings">Reset</button></div>
+  <div class="scroll" id="panel"></div>
+</aside>
+<main id="stage">
+  <canvas id="cv"></canvas>
+  <div class="status" id="status"></div>
+  <div class="zoombar">
+    <button id="zOut" title="Zoom out">−</button>
+    <span class="z" id="zLabel">100%</span>
+    <button id="zIn" title="Zoom in">+</button>
+    <button id="zFit" title="Fit to screen (F)">Fit</button>
+    <button id="z100" title="Actual size (1)">1:1</button>
+  </div>
+  <div class="dropmask">Drop image to load</div>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+'use strict';
+/* ---------------------------------------------------------------- params */
+const DEF = {
+  angle:0, spacing:9, thick:95, base:0,
+  bias:0, contrast:1.25, smooth:1.5, invert:false,
+  mode:'relief', warpSrc:'auto', bulge:45, soft:40, distort:false,
+  waveTop:0, waveBot:0, waveFreq:3, wavePhase:0,
+  crumble:0.1, crumbleScale:26, seed:7,
+  lineColor:'#111111', bgColor:'#F4F7BE', transparent:false,
+  showLines:true, showOrig:false, origOpacity:35, pngScale:2
+};
+const P = {...DEF};
+const WORK = 1400;           // long side of the working canvas, in px
+
+/* dirty levels: fields > warp > geom > render */
+const SECTIONS = [
+  {t:'Source', items:[
+    {type:'source'},
+    {type:'select', k:'warpSrc', label:'Warp shape from', dirty:'warp',
+      opts:[['auto','Auto'],['silhouette','Silhouette (alpha)'],['tone','Tone (brightness)'],['both','Silhouette + tone']]},
+    {type:'check', k:'invert', label:'Invert tones', dirty:'fields'},
+  ]},
+  {t:'Lines', items:[
+    {k:'angle', label:'Angle', min:-90, max:90, step:1, unit:'°'},
+    {k:'spacing', label:'Spacing', min:3, max:40, step:0.5, unit:'px'},
+    {k:'thick', label:'Thickness', min:5, max:160, step:1, unit:'%'},
+    {k:'base', label:'Base line (light areas)', min:0, max:3, step:0.05, unit:'px'},
+  ]},
+  {t:'Tone', items:[
+    {k:'bias', label:'Tonal bias', min:-1, max:1, step:0.01},
+    {k:'contrast', label:'Contrast', min:0.5, max:3, step:0.05, unit:'×'},
+    {k:'smooth', label:'Smoothing', min:0, max:10, step:0.5, unit:'px', dirty:'fields'},
+  ]},
+  {t:'Warp', items:[
+    {type:'seg', k:'mode', opts:[['flat','Flat'],['relief','Relief'],['lens','Lens']]},
+    {k:'bulge', label:'Bulge', min:-200, max:200, step:1, unit:'px'},
+    {k:'soft', label:'Softness', min:2, max:160, step:1, unit:'px', dirty:'warp'},
+    {type:'check', k:'distort', label:'Distort image with the lines'},
+  ]},
+  {t:'Waves', items:[
+    {k:'waveTop', label:'Amplitude top', min:0, max:80, step:0.5, unit:'px'},
+    {k:'waveBot', label:'Amplitude bottom', min:0, max:80, step:0.5, unit:'px'},
+    {k:'waveFreq', label:'Frequency', min:0, max:20, step:0.1},
+    {k:'wavePhase', label:'Phase', min:0, max:360, step:1, unit:'°'},
+  ]},
+  {t:'Breakup', items:[
+    {k:'crumble', label:'Crumble', min:0, max:1, step:0.01, pct:true},
+    {k:'crumbleScale', label:'Dash length', min:3, max:150, step:1, unit:'px'},
+    {k:'seed', label:'Seed', min:1, max:99, step:1},
+  ]},
+  {t:'Color & layers', items:[
+    {type:'colors'},
+    {type:'check', k:'transparent', label:'Transparent background', dirty:'render'},
+    {type:'check', k:'showLines', label:'Show line art', dirty:'render'},
+    {type:'check', k:'showOrig', label:'Show original overlay', dirty:'render'},
+    {k:'origOpacity', label:'Overlay opacity', min:0, max:100, step:1, unit:'%', dirty:'render'},
+  ]},
+  {t:'Export', items:[{type:'export'}]},
+];
+
+/* ---------------------------------------------------------------- state */
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const stage = $('#stage');
+let src = null;     // {w,h,lum,alpha,hasAlpha,canvas,name}
+let dark = null;    // Float32 darkness map (w*h)
+let warp = null;    // {m,gw,gh,s,cx,cy,R}
+let geom = null;    // {lines:[[run Float32Array(x,y,nx,ny,w)*n]], runs, pts}
+const dirty = {fields:true, warp:true, geom:true, render:true};
+let raf = 0, curRS = 0;
+const view = {z:1, tx:0, ty:0};
+const ctrls = {};   // k -> sync fn
+
+/* ---------------------------------------------------------------- UI build */
+function fmt(it, v){
+  if(it.pct) return Math.round(v*100)+'%';
+  const d = (String(it.step).split('.')[1]||'').length;
+  return (+v).toFixed(d)+(it.unit||'');
+}
+function buildPanel(){
+  const panel = $('#panel');
+  for(const sec of SECTIONS){
+    const s = document.createElement('section');
+    s.innerHTML = `<h2>${sec.t}</h2>`;
+    for(const it of sec.items) s.appendChild(buildItem(it));
+    panel.appendChild(s);
+  }
+}
+function buildItem(it){
+  const el = document.createElement('div');
+  const type = it.type || 'range';
+  if(type==='range'){
+    el.className='row';
+    el.innerHTML = `<div class="lab"><span>${it.label}</span><span class="val"></span></div>
+      <input type="range" min="${it.min}" max="${it.max}" step="${it.step}">`;
+    const inp = el.querySelector('input'), val = el.querySelector('.val');
+    const sync = () => {
+      inp.value = P[it.k]; val.textContent = fmt(it, P[it.k]);
+      inp.style.setProperty('--p', ((P[it.k]-it.min)/(it.max-it.min)*100)+'%');
+    };
+    inp.addEventListener('input', () => { P[it.k] = +inp.value; sync(); invalidate(it.dirty||'geom'); });
+    inp.addEventListener('dblclick', () => { P[it.k] = DEF[it.k]; sync(); invalidate(it.dirty||'geom'); });
+    inp.title = 'Double-click to reset';
+    ctrls[it.k] = sync;
+  } else if(type==='check'){
+    el.innerHTML = `<label class="check"><input type="checkbox">${it.label}</label>`;
+    const inp = el.querySelector('input');
+    const sync = () => { inp.checked = P[it.k]; };
+    inp.addEventListener('change', () => { P[it.k] = inp.checked; invalidate(it.dirty||'geom'); if(it.k==='transparent') cv.classList.toggle('checker',P.transparent); });
+    ctrls[it.k] = sync;
+  } else if(type==='select'){
+    el.className='row';
+    el.innerHTML = `<div class="lab"><span>${it.label}</span></div><select>${it.opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+    const sel = el.querySelector('select');
+    const sync = () => { sel.value = P[it.k]; };
+    sel.addEventListener('change', () => { P[it.k] = sel.value; invalidate(it.dirty||'geom'); });
+    ctrls[it.k] = sync;
+  } else if(type==='seg'){
+    el.className='row';
+    el.innerHTML = `<div class="seg">${it.opts.map(o=>`<button data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+    const bs = [...el.querySelectorAll('button')];
+    const sync = () => bs.forEach(b => b.classList.toggle('on', b.dataset.v===P[it.k]));
+    bs.forEach(b => b.addEventListener('click', () => { P[it.k] = b.dataset.v; sync(); invalidate('geom'); }));
+    ctrls[it.k] = sync;
+  } else if(type==='source'){
+    el.innerHTML = `<div class="drop" id="dropzone"><strong>Upload image</strong>Click, drop or paste · PNG cutouts work best</div>
+      <div class="srcname" id="srcname"></div>
+      <div class="btns"><button class="btn" id="sampleBtn">Load sample</button></div>`;
+    el.querySelector('#dropzone').onclick = () => $('#file').click();
+    el.querySelector('#sampleBtn').onclick = () => setSource(makeSample(), 'Sample shapes');
+  } else if(type==='colors'){
+    el.className='colors';
+    el.innerHTML = colorSw('lineColor','Lines') + colorSw('bgColor','Background');
+    for(const k of ['lineColor','bgColor']){
+      const inp = el.querySelector(`[data-k=${k}]`), b = el.querySelector(`[data-b=${k}]`);
+      const sync = () => { inp.value = P[k].toLowerCase(); b.textContent = P[k].toUpperCase(); };
+      inp.addEventListener('input', () => { P[k] = inp.value; sync(); invalidate('render'); });
+      ctrls[k] = sync;
+    }
+  } else if(type==='export'){
+    el.innerHTML = `<div class="row"><div class="lab"><span>PNG scale</span></div>
+      <div class="seg" id="pngScale">${[1,2,4].map(v=>`<button data-v="${v}">${v}×</button>`).join('')}</div></div>
+      <div class="btns"><button class="btn primary" id="expPng">Export PNG</button><button class="btn primary" id="expSvg">Export SVG</button></div>`;
+    const bs = [...el.querySelectorAll('#pngScale button')];
+    const sync = () => bs.forEach(b => b.classList.toggle('on', +b.dataset.v===P.pngScale));
+    bs.forEach(b => b.onclick = () => { P.pngScale = +b.dataset.v; sync(); });
+    ctrls.pngScale = sync;
+    el.querySelector('#expPng').onclick = exportPNG;
+    el.querySelector('#expSvg').onclick = exportSVG;
+  }
+  return el;
+}
+function colorSw(k, label){
+  return `<label class="swatch"><input type="color" data-k="${k}"><span><small>${label}</small><b data-b="${k}"></b></span></label>`;
+}
+function syncAll(){ for(const k in ctrls) ctrls[k](); cv.classList.toggle('checker', P.transparent); }
+
+/* ---------------------------------------------------------------- source */
+function setSource(img, name){
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const k = WORK / Math.max(iw, ih);
+  const w = Math.max(1, Math.round(iw*k)), h = Math.max(1, Math.round(ih*k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', {willReadFrequently:true});
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h).data;
+  const n = w*h, lum = new Float32Array(n), alpha = new Float32Array(n);
+  let transparentCount = 0;
+  for(let i=0, j=0; i<n; i++, j+=4){
+    const r = px[j]/255, gg = px[j+1]/255, b = px[j+2]/255, a = px[j+3]/255;
+    lum[i] = 0.2126*r*r + 0.7152*gg*gg + 0.0722*b*b; // cheap linear-ish luminance
+    lum[i] = Math.sqrt(lum[i]);
+    alpha[i] = a;
+    if(a < 0.98) transparentCount++;
+  }
+  src = {w, h, lum, alpha, hasAlpha: transparentCount > n*0.01, canvas:c, name};
+  $('#srcname').textContent = `${name} · ${iw}×${ih}${src.hasAlpha ? ' · has transparency' : ''}`;
+  cv.style.width = w+'px'; cv.style.height = h+'px';
+  curRS = 0;
+  invalidate('fields');
+  fit();
+}
+function loadFile(file){
+  if(!file || !file.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => { setSource(img, file.name); URL.revokeObjectURL(url); };
+  img.onerror = () => { URL.revokeObjectURL(url); alert('Could not read that image.'); };
+  img.src = url;
+}
+function makeSample(){
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 1200;
+  const g = c.getContext('2d');
+  const sphere = (x, y, r, lo='#0d0d0d') => {
+    const gr = g.createRadialGradient(x-r*.38, y-r*.42, r*.04, x, y, r);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, '#c4c4c4'); gr.addColorStop(.8, '#3a3a3a'); gr.addColorStop(1, lo);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
+  };
+  sphere(540, 700, 380);
+  sphere(910, 330, 185);
+  sphere(250, 250, 95);
+  // a flat dark ring around the big sphere's base
+  g.save(); g.translate(540, 980); g.scale(1, .22);
+  g.strokeStyle = '#1a1a1a'; g.lineWidth = 70; g.beginPath(); g.arc(0, 0, 430, 0, Math.PI*2); g.stroke();
+  g.restore();
+  return c;
+}
+
+/* ---------------------------------------------------------------- fields */
+function blurH(a, b, w, h, r){
+  const inv = 1/(2*r+1);
+  for(let y=0; y<h; y++){
+    const o = y*w; let s = 0;
+    for(let x=-r; x<=r; x++) s += a[o + Math.min(w-1, Math.max(0, x))];
+    for(let x=0; x<w; x++){
+      b[o+x] = s*inv;
+      s += a[o + Math.min(w-1, x+r+1)] - a[o + Math.max(0, x-r)];
+    }
+  }
+}
+function blurV(a, b, w, h, r){
+  const inv = 1/(2*r+1);
+  for(let x=0; x<w; x++){
+    let s = 0;
+    for(let y=-r; y<=r; y++) s += a[Math.min(h-1, Math.max(0, y))*w + x];
+    for(let y=0; y<h; y++){
+      b[y*w+x] = s*inv;
+      s += a[Math.min(h-1, y+r+1)*w + x] - a[Math.max(0, y-r)*w + x];
+    }
+  }
+}
+function blur(a, w, h, radius){
+  const r = Math.round(radius);
+  if(r < 1) return a;
+  const tmp = new Float32Array(a.length);
+  for(let p=0; p<3; p++){ blurH(a, tmp, w, h, r); blurV(tmp, a, w, h, r); }
+  return a;
+}
+function rawDark(i){
+  let v = 1 - src.lum[i];
+  if(P.invert) v = 1 - v;
+  return src.hasAlpha ? v*src.alpha[i] : v;
+}
+function buildDark(){
+  const {w, h} = src, n = w*h;
+  dark = new Float32Array(n);
+  for(let i=0; i<n; i++) dark[i] = rawDark(i);
+  // 3 box passes ≈ gaussian with sigma ≈ r
+  blur(dark, w, h, P.smooth);
+}
+function buildWarp(){
+  const {w, h} = src, s = 4;
+  const gw = Math.ceil(w/s), gh = Math.ceil(h/s);
+  const m = new Float32Array(gw*gh);
+  let mode = P.warpSrc;
+  if(mode==='auto') mode = src.hasAlpha ? 'silhouette' : 'tone';
+  for(let gy=0; gy<gh; gy++) for(let gx=0; gx<gw; gx++){
+    let acc = 0, cnt = 0;
+    for(let y=gy*s; y<Math.min(h, gy*s+s); y++) for(let x=gx*s; x<Math.min(w, gx*s+s); x++){
+      const i = y*w+x, a = src.alpha[i];
+      const d = rawDark(i);
+      acc += mode==='silhouette' ? a : mode==='tone' ? d : a*(0.35 + 0.65*d);
+      cnt++;
+    }
+    m[gy*gw+gx] = acc/cnt;
+  }
+  blur(m, gw, gh, P.soft/s);
+  let mx = 0, sum = 0, cx = 0, cy = 0;
+  for(let gy=0; gy<gh; gy++) for(let gx=0; gx<gw; gx++){
+    const v = m[gy*gw+gx]; if(v > mx) mx = v;
+    sum += v; cx += v*(gx+.5)*s; cy += v*(gy+.5)*s;
+  }
+  if(mx > 0) for(let i=0; i<m.length; i++) m[i] /= mx;
+  const area = sum/(mx||1)*s*s;
+  warp = {m, gw, gh, s,
+    cx: sum ? cx/sum : w/2, cy: sum ? cy/sum : h/2,
+    R: Math.max(40, Math.sqrt(area/Math.PI))};
+}
+function bilerp(a, w, h, x, y){
+  if(x < 0) x = 0; else if(x > w-1) x = w-1;
+  if(y < 0) y = 0; else if(y > h-1) y = h-1;
+  const x0 = x|0, y0 = y|0, x1 = Math.min(x0+1, w-1), y1 = Math.min(y0+1, h-1);
+  const fx = x-x0, fy = y-y0;
+  const a0 = a[y0*w+x0] + (a[y0*w+x1]-a[y0*w+x0])*fx;
+  const a1 = a[y1*w+x0] + (a[y1*w+x1]-a[y1*w+x0])*fx;
+  return a0 + (a1-a0)*fy;
+}
+const sampleWarp = (x, y) => bilerp(warp.m, warp.gw, warp.gh, x/warp.s - .5, y/warp.s - .5);
+function sampleDark(x, y){
+  if(x < 0 || y < 0 || x > src.w-1 || y > src.h-1) return 0;
+  return bilerp(dark, src.w, src.h, x, y);
+}
+
+/* value noise for breakup */
+function hash(i, j){
+  let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(P.seed, 982451653))|0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0)/4294967295;
+}
+function vnoise(x, j){
+  const i = Math.floor(x), f = x - i, s = f*f*(3-2*f);
+  return hash(i, j)*(1-s) + hash(i+1, j)*s;
+}
+function noise2(x, j){
+  const v = 0.65*vnoise(x, j) + 0.35*vnoise(x*2.3 + 17.1, j + 7919);
+  return Math.min(1, Math.max(0, (v-0.5)*1.9 + 0.5));
+}
+
+/* ---------------------------------------------------------------- geometry */
+function buildGeom(){
+  const {w, h} = src;
+  const th = P.angle*Math.PI/180, tx = Math.cos(th), ty = Math.sin(th), nx = -ty, ny = tx;
+  const cx = w/2, cy = h/2, D = Math.hypot(w, h), half = D/2;
+  const sp = P.spacing, step = Math.min(2.5, Math.max(1, sp/4));
+  const maxW = sp*P.thick/100, base = P.base;
+  const bulge = P.mode==='flat' ? 0 : P.bulge, lens = P.mode==='lens';
+  const ext = Math.abs(bulge)*(lens ? 1.6 : 1) + Math.max(P.waveTop, P.waveBot) + maxW;
+  const nU = Math.ceil(D/step) + 1;
+  const gamma = Math.pow(2, -P.bias*1.6);
+  const con = P.contrast, cr = P.crumble, cScale = P.crumbleScale;
+  const phase = P.wavePhase*Math.PI/180, freq = P.waveFreq*Math.PI*2/D;
+  const vc = (warp.cx-cx)*nx + (warp.cy-cy)*ny, R = warp.R;
+  const minW = 0.12, pad = maxW + 2;
+
+  const X = new Float32Array(nU), Y = new Float32Array(nU), W = new Float32Array(nU);
+  const lines = []; let runCount = 0, ptCount = 0;
+
+  // align the line grid so a line passes through the centre
+  const kStart = Math.floor((-half-ext)/sp), kEnd = Math.ceil((half+ext)/sp);
+  for(let k=kStart; k<=kEnd; k++){
+    const v0 = k*sp;
+    const tf = Math.min(1, Math.max(0, (v0+half)/D));
+    const A = P.waveTop + (P.waveBot-P.waveTop)*tf;
+    let any = false;
+    for(let i=0; i<nU; i++){
+      const u = -half + i*step;
+      const bx = cx + u*tx + v0*nx, by = cy + u*ty + v0*ny;
+      let dv = 0;
+      if(bulge){
+        const m = sampleWarp(bx, by);
+        if(lens){
+          const r = Math.max(-1.6, Math.min(1.6, (v0-vc)/R));
+          dv = bulge*m*r;
+        } else dv = -bulge*m;
+      }
+      if(A) dv += A*Math.sin(freq*(u+half)*1 + phase);
+      const px = bx + dv*nx, py = by + dv*ny;
+      X[i] = px; Y[i] = py;
+      if(px < -pad || py < -pad || px > w+pad || py > h+pad){ W[i] = 0; continue; }
+      let d = P.distort ? sampleDark(bx, by) : sampleDark(px, py);
+      let t = Math.pow(d, gamma);
+      t = (t-0.5)*con + 0.5;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      let ww = base + (maxW-base)*t;
+      if(cr > 0){
+        const nz = noise2(u/cScale, k*131 + 3);
+        if(nz < cr*(1 - 0.85*t)) ww = 0;
+      }
+      W[i] = ww >= minW ? ww : 0;
+      if(W[i]) any = true;
+    }
+    if(!any) continue;
+
+    // split into runs, compute normals on the full polyline, simplify
+    const runs = [];
+    let i = 0;
+    while(i < nU){
+      while(i < nU && !W[i]) i++;
+      if(i >= nU) break;
+      const a = i;
+      while(i < nU && W[i]) i++;
+      const b = i-1;
+      const idx = simplify(X, Y, W, a, b);
+      const r = new Float32Array(idx.length*5);
+      for(let q=0; q<idx.length; q++){
+        const j = idx[q];
+        const j0 = Math.max(0, j-1), j1 = Math.min(nU-1, j+1);
+        let ddx = X[j1]-X[j0], ddy = Y[j1]-Y[j0];
+        const L = Math.hypot(ddx, ddy) || 1; ddx /= L; ddy /= L;
+        r[q*5] = X[j]; r[q*5+1] = Y[j]; r[q*5+2] = -ddy; r[q*5+3] = ddx; r[q*5+4] = W[j];
+      }
+      runs.push(r); runCount++; ptCount += idx.length;
+    }
+    lines.push(runs);
+  }
+  geom = {lines, runs:runCount, pts:ptCount};
+}
+// greedy simplification: drop points that lie within tolerance of the chord (position and width)
+function simplify(X, Y, W, a, b){
+  const out = [a];
+  if(b === a) return out;
+  const tol = 0.12, wtol = 0.05, maxSpan = 14;
+  let last = a;
+  for(let j=a+2; j<=b; j++){
+    let ok = j-last <= maxSpan;
+    if(ok){
+      const x0 = X[last], y0 = Y[last], x1 = X[j], y1 = Y[j];
+      const dx = x1-x0, dy = y1-y0, L = Math.hypot(dx, dy) || 1;
+      for(let m=last+1; m<j; m++){
+        const dist = Math.abs((X[m]-x0)*dy - (Y[m]-y0)*dx)/L;
+        const f = (m-last)/(j-last);
+        const wd = Math.abs(W[m] - (W[last] + (W[j]-W[last])*f));
+        if(dist > tol || wd > wtol){ ok = false; break; }
+      }
+    }
+    if(!ok){ out.push(j-1); last = j-1; }
+  }
+  out.push(b);
+  return out;
+}
+
+/* ---------------------------------------------------------------- drawing */
+// Each run becomes a filled outline: left edge forward, round cap, right edge back, round cap.
+function traceRun(g, r){
+  const n = r.length/5;
+  if(n === 1){
+    const rad = r[4]/2; g.moveTo(r[0]+rad, r[1]); g.arc(r[0], r[1], rad, 0, Math.PI*2); return;
+  }
+  for(let i=0; i<n; i++){
+    const o = i*5, hw = r[o+4]/2, x = r[o] + r[o+2]*hw, y = r[o+1] + r[o+3]*hw;
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  let e = (n-1)*5, an = Math.atan2(r[e+3], r[e+2]);
+  g.arc(r[e], r[e+1], r[e+4]/2, an, an - Math.PI, true);
+  for(let i=n-1; i>=0; i--){
+    const o = i*5, hw = r[o+4]/2;
+    g.lineTo(r[o] - r[o+2]*hw, r[o+1] - r[o+3]*hw);
+  }
+  an = Math.atan2(r[3], r[2]);
+  g.arc(r[0], r[1], r[4]/2, an + Math.PI, an, true);
+  g.closePath();
+}
+function paint(g, w, h){
+  if(!P.transparent){ g.fillStyle = P.bgColor; g.fillRect(0, 0, w, h); }
+  if(P.showLines){
+    g.fillStyle = P.lineColor;
+    for(const line of geom.lines){
+      g.beginPath();
+      for(const r of line) traceRun(g, r);
+      g.fill();
+    }
+  }
+  if(P.showOrig){
+    g.globalAlpha = P.origOpacity/100;
+    g.drawImage(src.canvas, 0, 0, w, h);
+    g.globalAlpha = 1;
+  }
+}
+function renderScale(){
+  const dpr = window.devicePixelRatio || 1;
+  let rs = Math.max(1, Math.min(view.z*dpr, 4));
+  rs = Math.min(rs, Math.sqrt(16e6/(src.w*src.h)));
+  return Math.max(0.5, Math.round(rs*4)/4);
+}
+function render(){
+  const {w, h} = src, rs = renderScale();
+  const W = Math.round(w*rs), H = Math.round(h*rs);
+  if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  curRS = rs;
+  ctx.setTransform(rs, 0, 0, rs, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  paint(ctx, w, h);
+}
+
+/* ---------------------------------------------------------------- scheduler */
+function invalidate(level){
+  if(level==='fields') dirty.fields = true;
+  if(level==='fields' || level==='warp') dirty.warp = true;
+  if(level !== 'render') dirty.geom = true;
+  dirty.render = true;
+  if(!raf) raf = requestAnimationFrame(frame);
+}
+function frame(){
+  raf = 0;
+  if(!src) return;
+  const t0 = performance.now();
+  if(dirty.fields){ buildDark(); dirty.fields = false; }
+  if(dirty.warp){ buildWarp(); dirty.warp = false; }
+  if(dirty.geom){ buildGeom(); dirty.geom = false; }
+  if(dirty.render){ render(); dirty.render = false; }
+  const ms = performance.now() - t0;
+  $('#status').textContent = `${src.w}×${src.h} · ${geom.lines.length} lines · ${geom.runs} strokes · ${ms.toFixed(0)} ms`;
+}
+
+/* ---------------------------------------------------------------- view */
+function applyView(){
+  cv.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.z})`;
+  $('#zLabel').textContent = Math.round(view.z*100)+'%';
+  clearTimeout(applyView.t);
+  applyView.t = setTimeout(() => { if(src && renderScale() !== curRS) invalidate('render'); }, 140);
+}
+function fit(){
+  if(!src) return;
+  const r = stage.getBoundingClientRect(), pad = 40;
+  view.z = Math.min((r.width-pad*2)/src.w, (r.height-pad*2)/src.h);
+  view.tx = (r.width - src.w*view.z)/2; view.ty = (r.height - src.h*view.z)/2;
+  applyView();
+}
+function zoomAt(k, mx, my){
+  const z = Math.min(16, Math.max(0.05, view.z*k)); k = z/view.z;
+  view.tx = mx - (mx-view.tx)*k; view.ty = my - (my-view.ty)*k; view.z = z;
+  applyView();
+}
+function zoomCenter(k){ const r = stage.getBoundingClientRect(); zoomAt(k, r.width/2, r.height/2); }
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = stage.getBoundingClientRect();
+  if(e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY*0.01), e.clientX-r.left, e.clientY-r.top);
+  else if(e.deltaMode === 1 || (Math.abs(e.deltaY) >= 50 && !e.deltaX && Number.isInteger(e.deltaY)))
+    zoomAt(Math.exp(-Math.sign(e.deltaY)*0.15), e.clientX-r.left, e.clientY-r.top); // mouse wheel notch
+  else { view.tx -= e.deltaX; view.ty -= e.deltaY; applyView(); }
+}, {passive:false});
+let pan = null;
+stage.addEventListener('pointerdown', e => {
+  if(e.target.closest('.zoombar')) return;
+  pan = {x:e.clientX, y:e.clientY, tx:view.tx, ty:view.ty};
+  stage.setPointerCapture(e.pointerId); stage.classList.add('panning');
+});
+stage.addEventListener('pointermove', e => {
+  if(!pan) return;
+  view.tx = pan.tx + e.clientX - pan.x; view.ty = pan.ty + e.clientY - pan.y; applyView();
+});
+const endPan = () => { pan = null; stage.classList.remove('panning'); };
+stage.addEventListener('pointerup', endPan); stage.addEventListener('pointercancel', endPan);
+stage.addEventListener('dblclick', e => { if(!e.target.closest('.zoombar')) fit(); });
+$('#zIn').onclick = () => zoomCenter(1.25);
+$('#zOut').onclick = () => zoomCenter(0.8);
+$('#zFit').onclick = fit;
+$('#z100').onclick = () => zoomCenter(1/view.z);
+window.addEventListener('resize', fit);
+window.addEventListener('keydown', e => {
+  if(e.target.matches('input,select')) return;
+  if(e.key === 'f' || e.key === 'F') fit();
+  else if(e.key === '1') zoomCenter(1/view.z);
+  else if(e.key === '=' || e.key === '+') zoomCenter(1.25);
+  else if(e.key === '-') zoomCenter(0.8);
+});
+
+/* ---------------------------------------------------------------- file input / drop / paste */
+$('#file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+window.addEventListener('dragleave', e => { e.preventDefault(); if(--dragDepth <= 0){ dragDepth = 0; document.body.classList.remove('dragging'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+  loadFile(e.dataTransfer.files[0]);
+});
+window.addEventListener('paste', e => {
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if(item) loadFile(item.getAsFile());
+});
+
+/* ---------------------------------------------------------------- export */
+function baseName(){ return (src?.name || 'lintone').replace(/\.[^.]+$/, '') + '-lintone'; }
+function download(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function exportPNG(){
+  if(!src) return;
+  frame();
+  const s = P.pngScale, c = document.createElement('canvas');
+  c.width = Math.round(src.w*s); c.height = Math.round(src.h*s);
+  const g = c.getContext('2d');
+  g.setTransform(s, 0, 0, s, 0, 0);
+  paint(g, src.w, src.h);
+  c.toBlob(b => download(b, baseName()+'.png'), 'image/png');
+}
+const f1 = v => (Math.round(v*100)/100).toString();
+function runPath(r){
+  const n = r.length/5, out = [];
+  if(n === 1){
+    const rad = r[4]/2;
+    return `M${f1(r[0]-rad)} ${f1(r[1])}a${f1(rad)} ${f1(rad)} 0 1 0 ${f1(rad*2)} 0a${f1(rad)} ${f1(rad)} 0 1 0 ${f1(-rad*2)} 0Z`;
+  }
+  for(let i=0; i<n; i++){
+    const o = i*5, hw = r[o+4]/2;
+    out.push((i ? 'L' : 'M') + f1(r[o] + r[o+2]*hw) + ' ' + f1(r[o+1] + r[o+3]*hw));
+  }
+  let e = (n-1)*5, hw = r[e+4]/2;
+  out.push(`A${f1(hw)} ${f1(hw)} 0 0 0 ${f1(r[e] - r[e+2]*hw)} ${f1(r[e+1] - r[e+3]*hw)}`);
+  for(let i=n-2; i>=0; i--){
+    const o = i*5, hw2 = r[o+4]/2;
+    out.push('L' + f1(r[o] - r[o+2]*hw2) + ' ' + f1(r[o+1] - r[o+3]*hw2));
+  }
+  hw = r[4]/2;
+  out.push(`A${f1(hw)} ${f1(hw)} 0 0 0 ${f1(r[0] + r[2]*hw)} ${f1(r[1] + r[3]*hw)}Z`);
+  return out.join('');
+}
+function exportSVG(){
+  if(!src) return;
+  frame();
+  const {w, h} = src, parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n`);
+  if(!P.transparent) parts.push(`<rect width="${w}" height="${h}" fill="${P.bgColor}"/>\n`);
+  if(P.showLines){
+    parts.push(`<g fill="${P.lineColor}">\n`);
+    for(const line of geom.lines){
+      if(!line.length) continue;
+      parts.push('<path d="', line.map(runPath).join(''), '"/>\n');
+    }
+    parts.push('</g>\n');
+  }
+  if(P.showOrig)
+    parts.push(`<image href="${src.canvas.toDataURL('image/png')}" width="${w}" height="${h}" opacity="${P.origOpacity/100}"/>\n`);
+  parts.push('</svg>\n');
+  download(new Blob(parts, {type:'image/svg+xml'}), baseName()+'.svg');
+}
+
+/* ---------------------------------------------------------------- boot */
+buildPanel();
+syncAll();
+$('#resetAll').onclick = () => { Object.assign(P, DEF); syncAll(); invalidate('fields'); };
+setSource(makeSample(), 'Sample shapes');
+</script>
+</body>
+</html>
