@@ -1,8 +1,8 @@
 # Lintone
 
-Warped halftone line art from an image. Parallel lines run across the picture, bend around the subject's silhouette and get thicker where the image is dark. Light and transparent areas thin out or break into dashes. Exports PNG or SVG.
+Warped halftone line art from an image. Parallel lines run across the picture, bend around the subject's silhouette and get thicker where the image is dark. Light and transparent areas thin out or break into dashes. Exports PNG, JPG or editable SVG.
 
-**Try it:** https://genz000.github.io/Lintone/
+**Try it:** https://genz000.github.io/Lintone/ (desktop browser, window at least 1024 px wide)
 
 ![Lintone example: three spheres drawn in warped halftone lines](examples/spheres.png)
 
@@ -14,37 +14,35 @@ The SVG of the default render is in [`examples/spheres.svg`](examples/spheres.sv
 
 ## What it does
 
-- **Source:** upload, drag and drop, or paste an image. PNG cutouts with a transparent background work best. A built-in sample loads when no image is set. The warp shape can come from the silhouette (alpha), from brightness, or from both.
-- **Lines:** angle, spacing, thickness (as a share of the spacing) and an optional base line that keeps thin lines running through light areas.
-- **Tone:** tonal bias shifts the balance between dark and light, contrast sharpens it, smoothing softens the source before sampling.
-- **Warp:** Relief lifts the lines over the subject, Lens bows them outward from its centre, Flat turns the warp off. Bulge sets the amount and Softness how far the bend spreads past the edge. "Distort image with the lines" makes the picture bend with the lines instead of staying in place.
-- **Waves:** a sine wave on every line, with separate amplitude for the top and bottom of the frame, frequency and phase.
-- **Breakup:** Crumble breaks lines into dashes and dots, starting in light areas. Dash length and seed change the pattern.
-- **Color & layers:** line and background colour (default `#111111` on `#F4F7BE`), transparent background, show or hide the lines, and an overlay of the original image with its own opacity.
-- **Export:** PNG at 1×, 2× or 4×, and SVG with one filled path per line.
+- **Image:** upload a picture, or drag it onto the canvas. PNG cutouts with a transparent background work best. A sample image is loaded at the start; remove it or use Reset to bring it back. Rotate and flip buttons sit under the uploader.
+- **Source:** image size inside the canvas, what bends the lines (silhouette, brightness or both), and Invert.
+- **Lines:** angle, spacing, thickness (as a share of the spacing), an optional base line that keeps thin lines running through light areas, and line colour.
+- **Tone:** tonal bias shifts the balance between dark and light, contrast sharpens it, smoothing softens the image before it is sampled.
+- **Warp:** Relief lifts the lines over the subject, Lens bows them outward from its centre, Flat keeps them straight. Bulge sets the amount and Softness how far the bend spreads past the edge. Bend image makes the picture follow the lines instead of staying in place.
+- **Waves:** a sine wave on every line, with separate heights at the top and bottom of the canvas, frequency and phase.
+- **Breakup:** Crumble breaks lines into dashes and dots, starting in light areas. Dash length and Seed change the pattern.
+- **Display:** show or hide the line art, and lay the original image over it at a chosen opacity.
+- **Settings and export:** background colour or a transparent background, canvas size, and PNG or JPG (2K, 4K, 8K) or SVG with one filled path per line. The original-image overlay is included in PNG and JPG only.
 
-Every stroke is drawn as a filled outline with round ends, so the result looks the same in the preview, the PNG and the SVG.
+Every stroke is drawn as a filled outline with round ends, so the preview, the PNG and the SVG match.
 
 ## How to use
 
-1. Drop an image on the window, or click **Upload image**.
+1. Drop an image on the canvas, or click the uploader in **Image**.
 2. Set **Angle** and **Spacing** in **Lines**, then adjust **Thickness**.
-3. Pick a mode in **Warp** and raise **Bulge**.
+3. Pick a **Mode** in **Warp** and raise **Bulge**.
 4. Use **Tonal bias** and **Contrast** until the subject reads well.
-5. Add **Waves** or **Crumble** if you want them, set the colours, and export.
-
-Preview: drag to pan, pinch or ⌘/Ctrl + scroll to zoom, double-click or press **F** to fit, **1** for actual size. Double-click a slider to reset it.
+5. Add **Waves** or **Crumble** if you want them, set the colours, choose a format in **Image Export** and use the export button at the bottom of the panel.
 
 ## Run locally
 
-Lintone is a single HTML file with no dependencies. Open `index.html` in a browser, or serve the folder:
-
 ```bash
-node server.js
+npm install
+npm run dev
 ```
-
-Then open http://localhost:5550.
 
 ## Author
 
 Made by Nader Boulaich — [naderboulaich.net](https://naderboulaich.net).
+
+Third-party code included in this repository keeps its own license; see `LICENSE.md` and `NOTICE.md`.
